@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace Teknoo\Tests\East\Website\Behat;
 
 use Behat\Behat\Context\Context;
+use Behat\Hook\AfterScenario;
 use Behat\Hook\BeforeScenario;
 use Behat\Step\Given;
 use Behat\Step\Then;
@@ -224,6 +225,14 @@ class FeatureContext implements Context
         if (!defined('TEKNOO_EAST_IN_TEST_MODE')) {
             define('TEKNOO_EAST_IN_TEST_MODE', true);
         }
+    }
+
+    #[AfterScenario]
+    public function shutdownSymfonyKernel(): void
+    {
+        //Since Symfony 8.2, the exception handler installed by a kernel keeps the handler it replaced, and so the
+        //previous kernel, until the kernel is reset: without a shutdown, all kernels of the run stay in memory
+        $this->symfonyKernel?->shutdown();
     }
 
     #[Given('I have DI initialized')]
